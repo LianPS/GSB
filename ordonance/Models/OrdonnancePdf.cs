@@ -1,59 +1,55 @@
-﻿using QuestPDF.Fluent;
-using QuestPDF.Helpers;
+﻿using System;                                       
+using System.Data;                                 
+using System.IO;                               
+using QuestPDF.Fluent;                              
+using QuestPDF.Helpers;                           
 using QuestPDF.Infrastructure;
-using System;
-using System.Data;
-using System.IO;
 
-namespace tools_médecin
+namespace GSB.Models                              
 {
-    public class OrdonnancePdf
+    public class OrdonnancePdf                        // Classe utilitaire pour générer le PDF
     {
-        /// <summary>
-        /// Génère un document PDF à partir des données d'une ordonnance.
-        /// </summary>
-        /// <param name="donnees">DataTable contenant les jointures Patient, Medecin et Medicaments</param>
-        /// <param name="cheminFichier">Chemin complet de destination du fichier .pdf</param>
-        public static void Generer(DataTable donnees, string cheminFichier)
+        // --- MÉTHODE PRINCIPALE : GENERER ---
+        public static void Generer(DataTable donnees, string cheminFichier) // Prend les données et le chemin de sortie
         {
-            // Application de la licence communautaire (obligatoire pour QuestPDF)
+            // Définit la licence communautaire (requise par QuestPDF)
             QuestPDF.Settings.License = LicenseType.Community;
 
-            // Extraction des informations globales (communes à toutes les lignes du DataTable)
+            // Vérifie s'il y a des données, sinon arrête la méthode
             if (donnees.Rows.Count == 0) return;
-            DataRow infos = donnees.Rows[0];
+            DataRow infos = donnees.Rows[0];          // Récupère les infos du patient/médecin sur la première ligne
 
-            // Création du document
+            // Création du document via l'API fluide
             Document.Create(container =>
             {
-                container.Page(page =>
+                container.Page(page =>                // Définit une page
                 {
-                    page.Size(PageSizes.A4);
-                    page.Margin(2, Unit.Centimetre);
-                    page.PageColor(Colors.White);
-                    page.DefaultTextStyle(x => x.FontSize(11).FontFamily(Fonts.Arial));
+                    page.Size(PageSizes.A4);          // Taille A4
+                    page.Margin(2, Unit.Centimetre);  // Marges
+                    page.PageColor(Colors.White);     // Fond blanc
+                    page.DefaultTextStyle(x => x.FontSize(11).FontFamily(Fonts.Arial)); // Police par défaut
 
-                    // 1. EN-TÊTE : Informations du Médecin et de la Clinique
-                    page.Header().Row(row =>
+                    // 1. EN-TÊTE : Médecin et Clinique
+                    page.Header().Row(row =>          // Ligne d'en-tête
                     {
-                        row.RelativeItem().Column(col =>
+                        row.RelativeItem().Column(col => // Colonne gauche
                         {
                             col.Item().Text($"Dr. {infos["medecinNom"]}").FontSize(16).SemiBold().FontColor(Colors.Blue.Medium);
                             col.Item().Text($"{infos["specialite"]}").Italic();
                             col.Item().Text($"RPPS : {infos["numeroRPPS"]}");
                         });
 
-                        row.RelativeItem().AlignRight().Column(col =>
+                        row.RelativeItem().AlignRight().Column(col => // Colonne droite
                         {
                             col.Item().Text("CLINIQUE GSB").FontSize(14).Bold();
                             col.Item().Text(DateTime.Now.ToShortDateString());
                         });
                     });
 
-                    // 2. CORPS DU DOCUMENT
+                    // 2. CORPS : Informations Patient et Tableau
                     page.Content().PaddingVertical(1, Unit.Centimetre).Column(col =>
                     {
-                        // Bloc d'informations du Patient
+                        // Bloc Patient (gris clair pour la mise en évidence)
                         col.Item().Background(Colors.Grey.Lighten4).Padding(10).Column(c =>
                         {
                             c.Item().Text($"Patient : {infos["patientNom"]} {infos["patientPrenom"]}").SemiBold();
@@ -63,38 +59,36 @@ namespace tools_médecin
 
                         col.Item().PaddingTop(1, Unit.Centimetre).Text("Prescription :").Underline().Bold();
 
-                        // Tableau des lignes de médicaments
+                        // Tableau des médicaments
                         col.Item().PaddingTop(0.5f, Unit.Centimetre).Table(table =>
                         {
-                            // Définition des 3 colonnes
-                            table.ColumnsDefinition(columns =>
+                            table.ColumnsDefinition(columns => // Définition des 3 colonnes
                             {
-                                columns.RelativeColumn(3); // Médicament
-                                columns.RelativeColumn(2); // Posologie
-                                columns.RelativeColumn(1); // Durée
+                                columns.RelativeColumn(3); // Largeur col 1
+                                columns.RelativeColumn(2); // Largeur col 2
+                                columns.RelativeColumn(1); // Largeur col 3
                             });
 
-                            // Entête du tableau
-                            table.Header(header =>
+                            table.Header(header => // Titres des colonnes
                             {
                                 header.Cell().Element(CellStyle).Text("Médicament").Bold();
                                 header.Cell().Element(CellStyle).Text("Posologie").Bold();
                                 header.Cell().Element(CellStyle).Text("Durée").Bold();
 
-                                static IContainer CellStyle(IContainer container)
+                                static IContainer CellStyle(IContainer container) // Style des cellules titres
                                 {
                                     return container.DefaultTextStyle(x => x.SemiBold()).PaddingVertical(5).BorderBottom(1).BorderColor(Colors.Black);
                                 }
                             });
 
-                            // Itération sur chaque ligne de médicament du DataTable
+                            // Boucle pour remplir le tableau avec les médicaments
                             foreach (DataRow row in donnees.Rows)
                             {
                                 table.Cell().Element(PaddingStyle).Text(row["medicamentNom"].ToString());
                                 table.Cell().Element(PaddingStyle).Text(row["posologie"].ToString());
                                 table.Cell().Element(PaddingStyle).Text(row["dureeJours"].ToString() + " jours");
 
-                                static IContainer PaddingStyle(IContainer container)
+                                static IContainer PaddingStyle(IContainer container) // Style interne des cellules
                                 {
                                     return container.PaddingVertical(5);
                                 }
@@ -107,27 +101,23 @@ namespace tools_médecin
                         f.Item().LineHorizontal(1);
                         f.Item().PaddingTop(5).Text(x =>
                         {
-                            x.Span("Document informatisé généré par l'application GSB - Page ");
+                            x.Span("Document informatisé généré par GSB - Page ");
                             x.CurrentPageNumber();
                         });
                     });
                 });
             })
-            .GeneratePdf(cheminFichier);
+            .GeneratePdf(cheminFichier);              // Exécute la génération du fichier
 
-            // Ouverture automatique du PDF après l'enregistrement
+            // --- OUVERTURE AUTO DU FICHIER ---
             try
             {
-                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo(cheminFichier)
-                {
-                    UseShellExecute = true
-                };
-                System.Diagnostics.Process.Start(psi);
+                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo(cheminFichier) { UseShellExecute = true };
+                System.Diagnostics.Process.Start(psi); // Ouvre le PDF avec le logiciel par défaut
             }
             catch (Exception ex)
             {
-                // En cas d'impossibilité d'ouvrir le fichier (ex: pas de lecteur PDF installé)
-                throw new Exception("Le PDF a été créé mais n'a pas pu être ouvert automatiquement : " + ex.Message);
+                throw new Exception("Le PDF a été créé mais n'a pas pu être ouvert : " + ex.Message);
             }
         }
     }

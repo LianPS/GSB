@@ -1,53 +1,63 @@
-﻿using liste_patients;
-using System;
-using System.Windows.Forms;
-using tools_médecin.Controllers;
+﻿using liste_patients;                                 // Importation de l'espace de nom pour la fenêtre d'inscription
+using System;                                         // Importation des outils de base .NET
+using System.Windows.Forms;                           // Importation des outils pour l'interface graphique (WinForms)
+using tools_médecin.Controllers;                      // Importation du contrôleur d'authentification
 
-namespace ordonance
+namespace ordonance                                   // Espace de nom de l'application
 {
-    public partial class Login : Form
+    public partial class Login : Form                 // Début de la classe Login héritée de Form
     {
-        private AuthController _authCtrl = new AuthController();
+        // Instancie le contrôleur d'authentification pour vérifier les identifiants
+        private AuthController _authCtrl = new AuthController(); 
 
-        public Login()
+        public Login()                                // Constructeur de la fenêtre
         {
-            InitializeComponent();
+            InitializeComponent();                    // Initialise les éléments visuels de la fenêtre
         }
-        private void buttonLogin_Click(object sender, EventArgs e)
+
+        // --- MÉTHODE : CLIC SUR BOUTON CONNEXION ---
+        private void buttonLogin_Click(object sender, EventArgs e) 
         {
-            //verification si les champs sont vide
+            // --- VALIDATION : Vérifie si les champs sont vides ---
             if (string.IsNullOrWhiteSpace(textBox_email.Text) || string.IsNullOrWhiteSpace(textBox_pswrd.Text))
             {
+                // Affiche une alerte si des champs sont manquants
                 MessageBox.Show("Veuillez remplir les champs.", "Erreur de saisie", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                return;                               // Arrête la procédure de connexion
             }
 
-            //transmission des identifiants au controleur pour verification en BDD
-            if (_authCtrl.Authentifier(textBox_email.Text, textBox_pswrd.Text))
+            // --- AUTHENTIFICATION : Transmission au contrôleur ---
+            // Appelle la méthode Authentifier du contrôleur pour vérifier en base de données
+            if (_authCtrl.Authentifier(textBox_email.Text, textBox_pswrd.Text)) 
             {
-                PatientListForm ordonance = new PatientListForm();
+                PatientListForm ordonance = new PatientListForm(); // Crée la fenêtre principale après connexion
 
-                ordonance.FormClosed += (s, args) => this.Close();
+                // Définit une action à la fermeture de la liste pour fermer toute l'application
+                ordonance.FormClosed += (s, args) => this.Close(); 
 
-                ordonance.Show();
-                this.Hide();
+                ordonance.Show();                     // Affiche la liste des patients
+                this.Hide();                          // Masque la fenêtre de connexion
             }
-            else
+            else                                      // Si l'authentification échoue
             {
-                //echec de l'authentification
+                // Affiche un message d'erreur d'accès
                 MessageBox.Show("Identifiant RPPS ou mot de passe incorrect.", "Échec d'authentification", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-        private void button_sin_Click(object sender, EventArgs e)
+
+        // --- MÉTHODE : CLIC SUR INSCRIPTION ---
+        private void button_sin_Click(object sender, EventArgs e) 
         {
-            Inscription ordonance = new Inscription();
+            Inscription ordonance = new Inscription(); // Crée l'instance de la fenêtre d'inscription
 
-            ordonance.FormClosed += (s, args) => this.Show();
+            // Définit une action pour réafficher la fenêtre de login quand l'inscription est fermée
+            ordonance.FormClosed += (s, args) => this.Show(); 
 
-            ordonance.Show();
-            this.Hide();
+            ordonance.Show();                         // Affiche la fenêtre d'inscription
+            this.Hide();                              // Masque la fenêtre de connexion
         }
-        private void Login_Load(object sender, EventArgs e)
+
+        private void Login_Load(object sender, EventArgs e) // Action au chargement de la fenêtre
         {
 
         }

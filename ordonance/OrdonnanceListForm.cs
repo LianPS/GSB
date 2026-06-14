@@ -1,90 +1,101 @@
-﻿using System;
+﻿using GSB.Models;
+using System;   
 using System.Data;
 using System.Windows.Forms;
-using tools_médecin.Controllers;
+using tools_médecin.Controllers; 
 
 namespace tools_médecin
 {
-    public partial class OrdonnanceListForm : Form
+    public partial class OrdonnanceListForm : Form    // Classe de la fenêtre affichant la liste des ordonnances
     {
-        private int _idPatient;
-        private OrdonnanceController _ordonnanceCtrl;
+        private int _idPatient;                       // Identifiant du patient dont on affiche l'historique
+        private OrdonnanceController _ordonnanceCtrl; // Instance du contrôleur pour requêter les données
 
-        public OrdonnanceListForm(int idPatient)
+        public OrdonnanceListForm(int idPatient)      // Constructeur : reçoit l'ID du patient à afficher
         {
-            InitializeComponent();
-            _idPatient = idPatient;
-            _ordonnanceCtrl = new OrdonnanceController();
+            InitializeComponent();                    // Charge les composants graphiques
+            _idPatient = idPatient;                   // Stocke l'ID transmis
+            _ordonnanceCtrl = new OrdonnanceController(); // Initialise le contrôleur
         }
 
-        public OrdonnanceListForm()
+        public OrdonnanceListForm()                   // Constructeur par défaut
         {
             InitializeComponent();
         }
 
-        //historique des ordonnances du patient
+        // --- CHARGEMENT : Affiche l'historique au démarrage ---
         private void OrdonnanceListForm_Load(object sender, EventArgs e)
         {
+            // Récupère les données depuis le contrôleur et lie la grille principale
             dgvOrdonnances.DataSource = _ordonnanceCtrl.ObtenirOrdonnancesParPatient(_idPatient);
         }
 
-        //affiche les médicaments dans l'ordonnace dans le tableau du bas
+        // --- INTERACTION : Affiche le détail d'une ordonnance sélectionnée ---
         private void dgvOrdonnances_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            // Vérifie si un clic a bien eu lieu sur une ligne valide
             if (e.RowIndex >= 0 && dgvOrdonnances.CurrentRow != null)
             {
+                // Récupère l'ID de l'ordonnance dans la cellule correspondante
                 int numOrd = Convert.ToInt32(dgvOrdonnances.CurrentRow.Cells["numOrdonnance"].Value);
+                // Charge et lie les médicaments de cette ordonnance à la grille du bas
                 dgvLignes.DataSource = _ordonnanceCtrl.ObtenirLignesOrdonnance(numOrd);
             }
         }
 
-        //ouvre la fenêtre pour modifier l'ordonnance sélectionnée
+        // --- MODIFICATION : Ouvre la fenêtre d'édition ---
         private void dgvOrdonnances_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0 && dgvOrdonnances.CurrentRow != null)
             {
                 int numOrd = Convert.ToInt32(dgvOrdonnances.CurrentRow.Cells["numOrdonnance"].Value);
 
+                // Ouvre la fenêtre d'édition en mode modification (ID patient + ID ordonnance)
                 using (OrdonnanceEditForm formEdit = new OrdonnanceEditForm(this._idPatient, numOrd))
                 {
+                    // Si l'utilisateur valide les changements
                     if (formEdit.ShowDialog() == DialogResult.OK)
                     {
-                        //rafraichit le DGV 
+                        // Rafraîchit la grille pour afficher les modifications
                         dgvOrdonnances.DataSource = _ordonnanceCtrl.ObtenirOrdonnancesParPatient(_idPatient);
                     }
                 }
             }
         }
 
-        // Ouvre la fenetre pour créer une ordonnance
+        // --- CRÉATION : Ouvre la fenêtre pour une nouvelle ordonnance ---
         private void btnNouvelleOrdonnance_Click(object sender, EventArgs e)
         {
+            // Ouvre la fenêtre d'édition en mode création (ID patient seul)
             using (OrdonnanceEditForm formEdit = new OrdonnanceEditForm(this._idPatient))
             {
                 if (formEdit.ShowDialog() == DialogResult.OK)
                 {
-                    //rafraichit le DGV si une ordonnance a été ajoutée
+                    // Rafraîchit la grille après l'ajout
                     dgvOrdonnances.DataSource = _ordonnanceCtrl.ObtenirOrdonnancesParPatient(_idPatient);
                 }
             }
         }
 
-        //demande ou sauvegarder le fichier puis crée le PDF
+        // --- EXPORT PDF : Génère le document ---
         private void btnEnregistrerPDF_Click(object sender, EventArgs e)
         {
             if (dgvOrdonnances.CurrentRow != null)
             {
                 int numOrd = Convert.ToInt32(dgvOrdonnances.CurrentRow.Cells["numOrdonnance"].Value);
 
+                // Configuration de la boîte de dialogue de sauvegarde
                 SaveFileDialog sfd = new SaveFileDialog();
-                sfd.Filter = "Portable Document Format (*.pdf)|*.pdf";
-                sfd.FileName = $"Ordonnance_{numOrd}.pdf";
+                sfd.Filter = "Portable Document Format (*.pdf)|*.pdf"; // Filtre pour les fichiers PDF
+                sfd.FileName = $"Ordonnance_{numOrd}.pdf"; // Nom par défaut
 
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
                     try
                     {
+                        // Récupère toutes les données nécessaires pour le PDF
                         DataTable dt = _ordonnanceCtrl.ObtenirDonneesCompletesOrdonnance(numOrd);
+                        // Appelle la classe utilitaire pour créer le fichier
                         OrdonnancePdf.Generer(dt, sfd.FileName);
 
                         MessageBox.Show("Fichier enregistré avec succès sous : " + sfd.FileName);

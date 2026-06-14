@@ -9,31 +9,34 @@ using tools_médecin.Models;
 
 namespace ordonance
 {
-    public partial class PatientListForm : Form
+    public partial class PatientListForm : Form       // Classe de la fenêtre principale de gestion des patients
     {
-        private readonly PatientController _controller;
+        private readonly PatientController _controller; // Contrôleur dédié à la manipulation des patients
 
-        public PatientListForm()
+        public PatientListForm()                      // Constructeur de la fenêtre
         {
-            InitializeComponent();
-            _controller = new PatientController();
-        }
-        private void liste_patients_Load(object sender, EventArgs e)
-        {
-            ActualiserGrille();
+            InitializeComponent();                    // Initialise les composants visuels
+            _controller = new PatientController();    // Instancie le contrôleur pour gérer les données
         }
 
-        //charge ou rafraîchit les données dans le DGV
+        private void liste_patients_Load(object sender, EventArgs e) // Au chargement de la fenêtre
+        {
+            ActualiserGrille();                       // Charge la liste initiale des patients
+        }
+
+        // --- SECTION : GESTION DE L'AFFICHAGE ---
+
+        // Rafraîchit la source de données de la grille principale (DataGridView)
         private void ActualiserGrille()
         {
             try
             {
-                List<Patient> lesPatients = _controller.ObtenirTousLesPatients();
+                List<Patient> lesPatients = _controller.ObtenirTousLesPatients(); // Récupère la liste depuis la BDD
 
-                dgvPatients.DataSource = null;
-                dgvPatients.DataSource = lesPatients;
+                dgvPatients.DataSource = null;        // Réinitialise la source
+                dgvPatients.DataSource = lesPatients; // Associe la liste à la grille
 
-                ConfigurerApparenceGrille();
+                ConfigurerApparenceGrille();          // Applique le formatage visuel
             }
             catch (Exception ex)
             {
@@ -41,47 +44,51 @@ namespace ordonance
             }
         }
 
+        // Définit les propriétés visuelles de la grille (colonnes, sélection, lecture seule)
         private void ConfigurerApparenceGrille()
         {
-            dgvPatients.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvPatients.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPatients.RowHeadersVisible = false;
-            dgvPatients.AllowUserToAddRows = false;
-            dgvPatients.ReadOnly = true;
+            dgvPatients.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill; // Remplit la largeur de la fenêtre
+            dgvPatients.SelectionMode = DataGridViewSelectionMode.FullRowSelect;    // Sélectionne la ligne entière
+            dgvPatients.RowHeadersVisible = false;    // Masque l'en-tête de ligne
+            dgvPatients.AllowUserToAddRows = false;   // Interdit l'ajout manuel dans la grille
+            dgvPatients.ReadOnly = true;              // Empêche la modification directe dans la cellule
 
-            if (dgvPatients.Columns["Id"] != null) dgvPatients.Columns["Id"].Visible = false;
+            if (dgvPatients.Columns["Id"] != null) dgvPatients.Columns["Id"].Visible = false; // Masque la colonne technique "Id"
         }
 
-        //création d'un patient
+        // --- SECTION : OPÉRATIONS CRUD ---
+
+        // Ouvre le formulaire de création en mode "Nouveau"
         private void button4_créer_Click(object sender, EventArgs e)
         {
             using (création_de_patient formCreer = new création_de_patient())
             {
-                if (formCreer.ShowDialog() == DialogResult.OK)
+                if (formCreer.ShowDialog() == DialogResult.OK) // Si la création est validée
                 {
-                    ActualiserGrille();
+                    ActualiserGrille();               // Rafraîchit la liste
                 }
             }
         }
 
-        //modification par double clic
+        // Ouvre le formulaire de création en mode "Modification" via un double-clic
         private void dgvPatients_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
+                // Récupère l'objet Patient lié à la ligne sélectionnée
                 Patient patientSelectionne = (Patient)dgvPatients.Rows[e.RowIndex].DataBoundItem;
 
                 using (création_de_patient formEdit = new création_de_patient(patientSelectionne))
                 {
                     if (formEdit.ShowDialog() == DialogResult.OK)
                     {
-                        ActualiserGrille();
+                        ActualiserGrille();           // Rafraîchit la liste après modification
                     }
                 }
             }
         }
 
-        //bouton de suppression
+        // Gère la suppression d'un patient avec confirmation
         private void button_suppr_Click_1(object sender, EventArgs e)
         {
             if (dgvPatients.SelectedRows.Count > 0)
@@ -95,12 +102,13 @@ namespace ordonance
                 {
                     try
                     {
-                        _controller.SupprimerPatient(p.Id);
-                        ActualiserGrille();
+                        _controller.SupprimerPatient(p.Id); // Appelle la méthode du contrôleur
+                        ActualiserGrille();           // Rafraîchit la grille après suppression
                         MessageBox.Show("Patient supprimé avec succès.");
                     }
                     catch (MySqlException ex)
                     {
+                        // Gestion spécifique de l'erreur "clé étrangère" (patient ayant des ordonnances)
                         if (ex.Number == 1451)
                             MessageBox.Show("Impossible de supprimer ce patient car il possède des ordonnances enregistrées.", "Action refusée", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                         else
@@ -113,6 +121,10 @@ namespace ordonance
                 MessageBox.Show("Veuillez sélectionner une ligne dans le tableau pour la supprimer.");
             }
         }
+
+        // --- SECTION : NAVIGATION ET RECHERCHE ---
+
+        // Ouvre l'historique des ordonnances pour le patient sélectionné
         private void ordonnance_Click(object sender, EventArgs e)
         {
             if (dgvPatients.CurrentRow == null)
@@ -128,25 +140,21 @@ namespace ordonance
                 formOrd.ShowDialog();
             }
         }
-        private void domainUpDown_sex_SelectedItemChanged(object sender, EventArgs e)
-        {
 
-        }
-
-        //recherche part le Nom
+        // Filtre la liste des patients en temps réel selon la saisie
         private void txtRecherche_TextChanged(object sender, EventArgs e)
         {
             string motCle = txtRecherche.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(motCle))
             {
-                ActualiserGrille();
+                ActualiserGrille();                   // Si vide, affiche tout
             }
             else
             {
-                dgvPatients.DataSource = null;
-                dgvPatients.DataSource = _controller.ObtenirPatientsParNom(motCle);
-                ConfigurerApparenceGrille();
+                dgvPatients.DataSource = null;        // Réinitialise
+                dgvPatients.DataSource = _controller.ObtenirPatientsParNom(motCle); // Filtre via le contrôleur
+                ConfigurerApparenceGrille();          // Rapplique le style
             }
         }
     }

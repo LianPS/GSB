@@ -110,6 +110,7 @@
             Controls.Add(textBox1_email1);
             Name = "Inscription";
             Text = "Page d'inscriptioncs";
+            Load += Inscription_Load;
             ResumeLayout(false);
             PerformLayout();
         }
