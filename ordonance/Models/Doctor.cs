@@ -1,10 +1,10 @@
-﻿using System;                                         // Importation des outils de base .NET
-using System.Collections.Generic;                     // Importation des outils pour les listes
-using System.Linq;                                    // Importation des outils de requêtes sur les collections
-using System.Text;                                    // Importation des outils de manipulation de texte
-using System.Threading.Tasks;                         // Importation des outils pour la programmation asynchrone
+﻿using System;                                       
+using System.Collections.Generic;                
+using System.Linq;                                   
+using System.Text;                                    
+using System.Threading.Tasks;                 
 
-namespace tools_médecin.Models                        // Déclaration de l'espace de nom pour vos modèles de données
+namespace tools_médecin.Models                       
 {
     public class Doctor : Person                      // Début de la classe Doctor, qui hérite de la classe Person
     {

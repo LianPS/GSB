@@ -139,7 +139,6 @@
             domainUpDown_sex.Size = new Size(58, 27);
             domainUpDown_sex.TabIndex = 14;
             domainUpDown_sex.Text = "sex";
-            domainUpDown_sex.SelectedItemChanged += domainUpDown_sex_SelectedItemChanged;
             // 
             // label1_pnom
             // 

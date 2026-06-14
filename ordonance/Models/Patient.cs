@@ -1,6 +1,6 @@
-﻿using System; // Importation des outils de base .NET
+﻿using System; 
 
-namespace tools_médecin.Models // Déclaration de l'espace de nom dédié aux modèles de données
+namespace tools_médecin.Models
 {
     // --- CLASSE PATIENT ---
     // Cette classe hérite de la classe 'Person' et représente un patient avec ses informations médicales

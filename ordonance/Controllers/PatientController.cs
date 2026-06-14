@@ -1,10 +1,10 @@
-﻿using System;                                         // Importation des outils de base .NET
-using System.Collections.Generic;                     // Importation des outils pour gérer des listes d'objets
-using MySql.Data.MySqlClient;                         // Importation du pilote pour la base de données MySQL
-using tools_médecin.DataAccess;                       // Importation des outils d'accès aux données personnalisés
-using tools_médecin.Models;                           // Importation du modèle de données Patient
+﻿using System;                                      
+using System.Collections.Generic;                    
+using MySql.Data.MySqlClient;                         
+using tools_médecin.DataAccess;                      
+using tools_médecin.Models;
 
-namespace tools_médecin.Controllers                   // Déclaration de l'espace de nom du contrôleur
+namespace tools_médecin.Controllers               
 {
     // --- CLASSE DE GESTION DES PATIENTS ---
     // Cette classe permet d'effectuer les opérations CRUD (Créer, Lire, Mettre à jour, Supprimer) sur les patients

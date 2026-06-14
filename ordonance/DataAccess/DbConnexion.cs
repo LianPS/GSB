@@ -1,6 +1,6 @@
-﻿using MySql.Data.MySqlClient; // Importation des outils nécessaires pour communiquer avec MySQL
+﻿using MySql.Data.MySqlClient; 
 
-namespace tools_médecin.DataAccess // Déclaration de l'espace de nom dédié à l'accès aux données
+namespace tools_médecin.DataAccess 
 {
     public static class DbConnexion // Classe statique : elle n'a pas besoin d'être instanciée pour être utilisée
     {

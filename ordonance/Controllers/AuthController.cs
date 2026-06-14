@@ -1,8 +1,8 @@
-﻿using System;                                         // Importation des outils de base du langage C#
-using MySql.Data.MySqlClient;                         // Importation des outils pour interagir avec une base de données MySQL
-using tools_médecin.DataAccess;                       // Importation des outils personnalisés du projet pour l'accès aux données
+﻿using System;                          
+using MySql.Data.MySqlClient;                      
+using tools_médecin.DataAccess;                
 
-namespace tools_médecin.Controllers                   // Début de l'espace de nom logique dédié aux contrôleurs de l'application
+namespace tools_médecin.Controllers                
 {
     public class AuthController                       // Début de la classe qui gère les règles d'authentification
     {

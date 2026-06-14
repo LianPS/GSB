@@ -1,10 +1,10 @@
-﻿using System;                                         // Importation des outils de base .NET
-using System.Data;                                    // Importation pour la gestion des tableaux de données
-using MySql.Data.MySqlClient;                         // Importation du pilote MySQL
-using tools_médecin.DataAccess;                       // Importation des outils d'accès aux données
-using tools_médecin.Models;                           // Importation des modèles de données du projet
+﻿using System;                                   
+using System.Data;                                    
+using MySql.Data.MySqlClient;                    
+using tools_médecin.DataAccess;                    
+using tools_médecin.Models;                        
 
-namespace tools_médecin.Controllers                   // Déclaration de l'espace de nom pour les contrôleurs
+namespace tools_médecin.Controllers               
 {
     public class OrdonnanceController                 // Début de la classe qui gère les actions sur les ordonnances
     {

@@ -1,9 +1,9 @@
-﻿using liste_patients;                                 // Importation de l'espace de nom pour la fenêtre d'inscription
-using System;                                         // Importation des outils de base .NET
-using System.Windows.Forms;                           // Importation des outils pour l'interface graphique (WinForms)
-using tools_médecin.Controllers;                      // Importation du contrôleur d'authentification
+﻿using liste_patients;                           
+using System;                                  
+using System.Windows.Forms;                         
+using tools_médecin.Controllers;                     
 
-namespace ordonance                                   // Espace de nom de l'application
+namespace ordonance                                   
 {
     public partial class Login : Form                 // Début de la classe Login héritée de Form
     {
