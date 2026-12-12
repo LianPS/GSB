@@ -2,20 +2,16 @@ using ordonance;
 using System;
 using System.Windows.Forms;
 
-namespace GSB.Models                                  
+namespace GSB.Models
 {
-    internal static class Program                     // Classe statique : c'est le point d'entrée du programme
+    // Point de départ de l'application
+    internal static class Program
     {
-        /// <summary>
-        ///  Point d'entrée principal de l'application.
-        /// </summary>
-        [STAThread]                                   // Attribut indiquant que l'application utilise un modèle "Single Threaded Apartment" (requis pour les fenêtres Windows)
-        static void Main()                            // Méthode Main : première instruction exécutée au lancement
+        // Lance l'appli en ouvrant la fenêtre de connexion
+        [STAThread]
+        static void Main()
         {
-            // Initialise les paramètres de configuration de l'application (DPI, polices, etc.)
             ApplicationConfiguration.Initialize();
-
-            // Lance l'exécution de l'application en ouvrant la fenêtre "Login" comme première interface
             Application.Run(new Login());
         }
     }

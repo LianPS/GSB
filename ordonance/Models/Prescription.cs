@@ -4,35 +4,33 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GSB.Models                            
+namespace GSB.Models
 {
-    // --- CLASSE PRESCRIPTION ---
-    // Cette classe définit les caractéristiques d'une prescription médicale
-    internal class Prescription                     // Déclaration de la classe (accessible uniquement au sein du projet)
+    // Une prescription (nom, dosage, type) — pas encore utilisée dans l'appli
+    internal class Prescription
     {
-        // --- ATTRIBUTS : Données privées encapsulées ---
-        private string name;                          // Nom du médicament prescrit
-        private string dose;                          // Dosage du médicament
-        private string type;                          // Type ou catégorie du médicament
+        private string name;
+        private string dose;
+        private string type;
 
-        // --- ACCESSEURS : Méthodes publiques pour lire les données ---
-        public string getname() { return name; }      // Retourne le nom du médicament
-        public string getdose() { return dose; }      // Retourne le dosage
-        public string gettype() { return type; }      // Retourne le type
+        // Getters
+        public string getname() { return name; }
+        public string getdose() { return dose; }
+        public string gettype() { return type; }
 
-        // --- MUTATEURS : Méthodes publiques pour modifier les données ---
-        public void setname(string name) { this.name = name; } // Modifie le nom du médicament
-        public void setdose(string dose) { this.dose = dose; } // Modifie le dosage
-        public void settype(string type) { this.type = type; } // Modifie le type de médicament
+        // Setters
+        public void setname(string name) { this.name = name; }
+        public void setdose(string dose) { this.dose = dose; }
+        public void settype(string type) { this.type = type; }
 
-        // --- CONSTRUCTEURS : Initialisation de l'objet ---
-        public Prescription() { }                     // Constructeur vide (par défaut)
+        // Constructeurs : vide, ou avec type / nom / dosage
+        public Prescription() { }
 
-        public Prescription(string newtype, string newname, string newdose) // Constructeur avec paramètres
+        public Prescription(string newtype, string newname, string newdose)
         {
-            this.name = newname;                      // Assigne le nom fourni à l'attribut name
-            this.dose = newdose;                      // Assigne le dosage fourni à l'attribut dose
-            this.type = newtype;                      // Assigne le type fourni à l'attribut type
-        }                         
-    }                     
-}                                
+            this.name = newname;
+            this.dose = newdose;
+            this.type = newtype;
+        }
+    }
+}

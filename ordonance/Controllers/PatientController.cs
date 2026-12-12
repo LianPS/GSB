@@ -1,126 +1,129 @@
-﻿using System;                                      
-using System.Collections.Generic;                    
-using MySql.Data.MySqlClient;                         
-using tools_médecin.DataAccess;                      
+﻿using System;
+using System.Collections.Generic;
+using MySql.Data.MySqlClient;
+using tools_médecin.DataAccess;
 using tools_médecin.Models;
 
-namespace tools_médecin.Controllers               
+namespace tools_médecin.Controllers
 {
-    // --- CLASSE DE GESTION DES PATIENTS ---
-    // Cette classe permet d'effectuer les opérations CRUD (Créer, Lire, Mettre à jour, Supprimer) sur les patients
+    // Requêtes SQL sur les patients (ajouter, lire, modifier, supprimer)
     public class PatientController
     {
-        // --- MÉTHODE : RÉCUPÉRER TOUS LES PATIENTS ---
-        public List<Patient> ObtenirTousLesPatients() // Fonction retournant une liste d'objets Patient
+        // Tous les patients, triés par nom puis prénom
+        public List<Patient> ObtenirTousLesPatients()
         {
-            List<Patient> patients = new List<Patient>(); // Initialise une liste vide pour stocker les résultats
-            string sql = "SELECT numPatient, nom, prenom, dateNaissance, numerosecu, Sex, poids, taille, patho FROM PATIENT ORDER BY nom, prenom"; // Requête SQL de sélection triée
+            List<Patient> patients = new List<Patient>();
+            string sql = "SELECT numPatient, nom, prenom, dateNaissance, numerosecu, Sex, poids, taille, patho FROM PATIENT ORDER BY nom, prenom";
 
-            using (MySqlConnection cnx = DbConnexion.Ouvrir()) // Ouvre une connexion à la base
-            using (MySqlCommand cmd = new MySqlCommand(sql, cnx)) // Prépare la commande SQL
-            using (MySqlDataReader lecteur = cmd.ExecuteReader()) // Exécute la requête et récupère les données
+            using (MySqlConnection cnx = DbConnexion.Ouvrir())
+            using (MySqlCommand cmd = new MySqlCommand(sql, cnx))
+            using (MySqlDataReader lecteur = cmd.ExecuteReader())
             {
-                while (lecteur.Read())                // Boucle de lecture sur chaque ligne retournée par la BDD
+                // Transforme chaque ligne de la table en objet Patient
+                while (lecteur.Read())
                 {
-                    Patient p = new Patient();        // Crée une instance de l'objet Patient
-                    p.Id = lecteur.GetInt32("numPatient"); // Récupère et affecte l'ID
-                    p.Nom = lecteur.GetString("nom"); // Récupère et affecte le nom
-                    p.Prenom = lecteur.GetString("prenom"); // Récupère et affecte le prénom
-                    p.DateNaissance = lecteur.GetDateTime("dateNaissance"); // Récupère et affecte la date de naissance
-                    p.NumeroSecu = lecteur.GetString("numerosecu"); // Récupère et affecte le numéro de sécurité sociale
-                    // Vérifie si la valeur est nulle en base avant de l'affecter (évite les erreurs)
-                    p.Sex = lecteur.IsDBNull(lecteur.GetOrdinal("Sex")) ? "" : lecteur.GetString("Sex"); // Gestion valeur nulle pour le sexe
-                    p.Poids = lecteur.IsDBNull(lecteur.GetOrdinal("poids")) ? 0 : lecteur.GetDouble("poids"); // Gestion valeur nulle pour le poids
-                    p.Taille = lecteur.IsDBNull(lecteur.GetOrdinal("taille")) ? 0 : lecteur.GetInt32("taille"); // Gestion valeur nulle pour la taille
-                    p.Patho = lecteur.IsDBNull(lecteur.GetOrdinal("patho")) ? "" : lecteur.GetString("patho"); // Gestion valeur nulle pour les pathologies
-                    patients.Add(p);                  // Ajoute l'objet Patient à la liste
-                }                                     // Fin de la boucle
-            }                                         // Fermeture automatique des ressources
-            return patients;                          // Retourne la liste remplie
+                    Patient p = new Patient();
+                    p.Id = lecteur.GetInt32("numPatient");
+                    p.Nom = lecteur.GetString("nom");
+                    p.Prenom = lecteur.GetString("prenom");
+                    p.DateNaissance = lecteur.GetDateTime("dateNaissance");
+                    p.NumeroSecu = lecteur.GetString("numerosecu");
+
+                    // Colonnes qui peuvent être vides (NULL) : valeur par défaut pour éviter un plantage
+                    p.Sex = lecteur.IsDBNull(lecteur.GetOrdinal("Sex")) ? "" : lecteur.GetString("Sex");
+                    p.Poids = lecteur.IsDBNull(lecteur.GetOrdinal("poids")) ? 0 : lecteur.GetDouble("poids");
+                    p.Taille = lecteur.IsDBNull(lecteur.GetOrdinal("taille")) ? 0 : lecteur.GetInt32("taille");
+                    p.Patho = lecteur.IsDBNull(lecteur.GetOrdinal("patho")) ? "" : lecteur.GetString("patho");
+                    patients.Add(p);
+                }
+            }
+            return patients;
         }
 
-        // --- MÉTHODE : AJOUTER UN PATIENT ---
-        public bool AjouterPatient(Patient p)         // Fonction pour insérer un nouveau patient
+        // Ajoute un patient
+        public bool AjouterPatient(Patient p)
         {
-            string sql = "INSERT INTO PATIENT (nom, prenom, dateNaissance, numerosecu, Sex, poids, taille, patho) " + // Définit la requête d'ajout
-                         "VALUES (@nom, @prenom, @ddn, @secu, @sex, @poids, @taille, @patho)"; // Déclaration des paramètres
-            return ExecuterRequete(sql, p);           // Appelle la méthode privée pour exécuter l'insertion
+            string sql = "INSERT INTO PATIENT (nom, prenom, dateNaissance, numerosecu, Sex, poids, taille, patho) " +
+                         "VALUES (@nom, @prenom, @ddn, @secu, @sex, @poids, @taille, @patho)";
+            return ExecuterRequete(sql, p);
         }
 
-        // --- MÉTHODE : MODIFIER UN PATIENT ---
-        public bool ModifierPatient(Patient p)        // Fonction pour mettre à jour un patient
+        // Modifie un patient existant
+        public bool ModifierPatient(Patient p)
         {
-            string sql = "UPDATE PATIENT SET nom=@nom, prenom=@prenom, dateNaissance=@ddn, numerosecu=@secu, " + // Définit la requête de mise à jour
-                         "Sex=@sex, poids=@poids, taille=@taille, patho=@patho WHERE numPatient=@id"; // Condition de mise à jour par l'ID
-            return ExecuterRequete(sql, p, true);     // Appelle la méthode privée avec le mode "Update" activé
+            string sql = "UPDATE PATIENT SET nom=@nom, prenom=@prenom, dateNaissance=@ddn, numerosecu=@secu, " +
+                         "Sex=@sex, poids=@poids, taille=@taille, patho=@patho WHERE numPatient=@id";
+            return ExecuterRequete(sql, p, true);
         }
 
-        // --- MÉTHODE : SUPPRIMER UN PATIENT ---
-        public bool SupprimerPatient(int id)          // Fonction pour supprimer un patient
+        // Supprime un patient (MySQL refuse s'il a des ordonnances : erreur 1451)
+        public bool SupprimerPatient(int id)
         {
-            string sql = "DELETE FROM PATIENT WHERE numPatient=@id"; // Définit la requête de suppression
-            using (MySqlConnection cnx = DbConnexion.Ouvrir()) // Ouvre la connexion
-            using (MySqlCommand cmd = new MySqlCommand(sql, cnx)) // Prépare la commande
+            string sql = "DELETE FROM PATIENT WHERE numPatient=@id";
+            using (MySqlConnection cnx = DbConnexion.Ouvrir())
+            using (MySqlCommand cmd = new MySqlCommand(sql, cnx))
             {
-                cmd.Parameters.AddWithValue("@id", id); // Lie l'ID du patient à supprimer
-                return cmd.ExecuteNonQuery() > 0;     // Exécute et renvoie vrai si une ligne a été supprimée
+                cmd.Parameters.AddWithValue("@id", id);
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
 
-        // --- MÉTHODE PRIVÉE : EXECUTER REQUÊTE (Mutualisation) ---
-        private bool ExecuterRequete(string sql, Patient p, bool isUpdate = false) // Fonction interne pour éviter de répéter le code
+        // Code commun à l'ajout et à la modification : remplit les paramètres et exécute
+        private bool ExecuterRequete(string sql, Patient p, bool isUpdate = false)
         {
-            using (MySqlConnection cnx = DbConnexion.Ouvrir()) // Ouvre la connexion
-            using (MySqlCommand cmd = new MySqlCommand(sql, cnx)) // Prépare la commande
+            using (MySqlConnection cnx = DbConnexion.Ouvrir())
+            using (MySqlCommand cmd = new MySqlCommand(sql, cnx))
             {
-                // Associe toutes les propriétés du modèle Patient aux paramètres SQL
-                cmd.Parameters.AddWithValue("@nom", p.Nom); // Lie le nom
-                cmd.Parameters.AddWithValue("@prenom", p.Prenom); // Lie le prénom
-                cmd.Parameters.AddWithValue("@ddn", p.DateNaissance); // Lie la date de naissance
-                cmd.Parameters.AddWithValue("@secu", p.NumeroSecu); // Lie le numéro sécu
-                cmd.Parameters.AddWithValue("@sex", p.Sex); // Lie le sexe
-                cmd.Parameters.AddWithValue("@poids", p.Poids); // Lie le poids
-                cmd.Parameters.AddWithValue("@taille", p.Taille); // Lie la taille
-                cmd.Parameters.AddWithValue("@patho", p.Patho); // Lie les pathologies
-                if (isUpdate) cmd.Parameters.AddWithValue("@id", p.Id); // Si c'est une modification, lie aussi l'ID
+                cmd.Parameters.AddWithValue("@nom", p.Nom);
+                cmd.Parameters.AddWithValue("@prenom", p.Prenom);
+                cmd.Parameters.AddWithValue("@ddn", p.DateNaissance);
+                cmd.Parameters.AddWithValue("@secu", p.NumeroSecu);
+                cmd.Parameters.AddWithValue("@sex", p.Sex);
+                cmd.Parameters.AddWithValue("@poids", p.Poids);
+                cmd.Parameters.AddWithValue("@taille", p.Taille);
+                cmd.Parameters.AddWithValue("@patho", p.Patho);
 
-                return cmd.ExecuteNonQuery() > 0;     // Exécute la requête et renvoie vrai si opération réussie
+                // En modification, il faut aussi dire quel patient modifier
+                if (isUpdate) cmd.Parameters.AddWithValue("@id", p.Id);
+
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
 
-        // --- MÉTHODE : RECHERCHE PAR NOM ---
-        public List<Patient> ObtenirPatientsParNom(string motCle) // Fonction pour filtrer les patients
+        // Patients dont le nom commence par le mot-clé (ex : "Du" → DUPONT, DURAND)
+        public List<Patient> ObtenirPatientsParNom(string motCle)
         {
-            List<Patient> lesPatients = new List<Patient>(); // Liste de résultats
+            List<Patient> lesPatients = new List<Patient>();
 
-            using (MySqlConnection cnx = DbConnexion.Ouvrir()) // Ouvre la connexion
+            using (MySqlConnection cnx = DbConnexion.Ouvrir())
             {
-                string sql = "SELECT numPatient, nom, prenom, dateNaissance, numeroSecu FROM PATIENT WHERE nom LIKE @recherche"; // Requête avec filtre
+                string sql = "SELECT numPatient, nom, prenom, dateNaissance, numeroSecu FROM PATIENT WHERE nom LIKE @recherche";
 
-                using (MySqlCommand cmd = new MySqlCommand(sql, cnx)) // Prépare la commande
+                using (MySqlCommand cmd = new MySqlCommand(sql, cnx))
                 {
-                    cmd.Parameters.AddWithValue("@recherche", motCle + "%"); // Ajoute le joker '%' pour la recherche partielle
+                    // "%" = n'importe quelle suite de caractères
+                    cmd.Parameters.AddWithValue("@recherche", motCle + "%");
 
-                    using (MySqlDataReader reader = cmd.ExecuteReader()) // Exécute et lit les résultats
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
-                        while (reader.Read())         // Boucle de lecture
+                        while (reader.Read())
                         {
-                            Patient p = new Patient(); // Crée l'objet patient
-                            p.Id = Convert.ToInt32(reader["numPatient"]); // Récupère l'ID
-                            p.Nom = reader["nom"].ToString(); // Récupère le nom
-                            p.Prenom = reader["prenom"].ToString(); // Récupère le prénom
+                            Patient p = new Patient();
+                            p.Id = Convert.ToInt32(reader["numPatient"]);
+                            p.Nom = reader["nom"].ToString();
+                            p.Prenom = reader["prenom"].ToString();
 
-                            if (reader["dateNaissance"] != DBNull.Value) // Vérifie la date
-                                p.DateNaissance = Convert.ToDateTime(reader["dateNaissance"]); // Affecte la date
+                            if (reader["dateNaissance"] != DBNull.Value)
+                                p.DateNaissance = Convert.ToDateTime(reader["dateNaissance"]);
 
-                            p.NumeroSecu = reader["numeroSecu"].ToString(); // Récupère le numéro sécu
+                            p.NumeroSecu = reader["numeroSecu"].ToString();
 
-                            lesPatients.Add(p);       // Ajoute à la liste
+                            lesPatients.Add(p);
                         }
                     }
                 }
             }
-            return lesPatients;                       // Retourne la liste filtrée
+            return lesPatients;
         }
     }
 }

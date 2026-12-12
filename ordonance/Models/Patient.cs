@@ -1,51 +1,47 @@
-﻿using System; 
+﻿using System;
 
 namespace tools_médecin.Models
 {
-    // --- CLASSE PATIENT ---
-    // Cette classe hérite de la classe 'Person' et représente un patient avec ses informations médicales
-    public class Patient : Person // 'Patient' est une spécialisation de 'Person'
+    // Un patient (une ligne de la table PATIENT)
+    public class Patient : Person
     {
-        // --- PROPRIÉTÉS AUTOMATIQUES ---
-        public int Id { get; set; } // Identifiant unique du patient
-        public string Nom { get; set; } // Nom de famille
-        public string Prenom { get; set; } // Prénom
-        public DateTime DateNaissance { get; set; } // Date de naissance
-        public string NumeroSecu { get; set; } // Numéro de sécurité sociale
-        public string Sex { get; set; } // Sexe du patient
-        public double Poids { get; set; } // Poids en kg
-        public int Taille { get; set; } // Taille en cm
-        public string Patho { get; set; } // Pathologies éventuelles
+        public int Id { get; set; }
+        public string Nom { get; set; }
+        public string Prenom { get; set; }
+        public DateTime DateNaissance { get; set; }
+        public string NumeroSecu { get; set; }
+        public string Sex { get; set; }
+        public double Poids { get; set; }
+        public int Taille { get; set; }
+        public string Patho { get; set; }
 
-        // --- CONSTRUCTEURS ---
-        public Patient() // Constructeur par défaut (vide)
+        // Constructeurs : vide, ou avec toutes les infos
+        public Patient()
         {
         }
 
-        // Constructeur avec paramètres pour initialiser tous les champs lors de la création
         public Patient(string nom, string prenom, DateTime ddn, string secu, string sex, double poids, int taille, string patho)
         {
-            this.Nom = nom; // Assigne le nom reçu
-            this.Prenom = prenom; // Assigne le prénom reçu
-            this.DateNaissance = ddn; // Assigne la date de naissance
-            this.NumeroSecu = secu; // Assigne le numéro sécu
-            this.Sex = sex; // Assigne le sexe
-            this.Poids = poids; // Assigne le poids
-            this.Taille = taille; // Assigne la taille
-            this.Patho = patho; // Assigne les pathologies
+            this.Nom = nom;
+            this.Prenom = prenom;
+            this.DateNaissance = ddn;
+            this.NumeroSecu = secu;
+            this.Sex = sex;
+            this.Poids = poids;
+            this.Taille = taille;
+            this.Patho = patho;
         }
 
-        // --- ACCESSEURS (GETTERS ET SETTERS) ---
-        // Méthodes pour lire les données privées ou accessibles
-        public string getNom() { return Nom; } // Retourne le nom
-        public string getPrenom() { return Prenom; } // Retourne le prénom
-        public DateTime getDateNaissance() { return DateNaissance; } // Retourne la date de naissance
-        public string getNumeroSecu() { return NumeroSecu; } // Retourne le numéro sécu
+        // Getters
+        public string getNom() { return Nom; }
+        public string getPrenom() { return Prenom; }
+        public DateTime getDateNaissance() { return DateNaissance; }
+        public string getNumeroSecu() { return NumeroSecu; }
 
-        // Méthodes pour modifier les données
-        public void setNom(string n) { Nom = n; } // Modifie le nom
-        public void setPrenom(string p) { Prenom = p; } // Modifie le prénom
-        public void setDateNaissance(DateTime d) { DateNaissance = d; } // Modifie la date de naissance
-        public void setNumeroSecu(string s) { NumeroSecu = s; } // Modifie le numéro sécu
+        // Setters
+        public void setNom(string n) { Nom = n; }
+        public void setPrenom(string p) { Prenom = p; }
+        public void setDateNaissance(DateTime d) { DateNaissance = d; }
+        public void setNumeroSecu(string s) { NumeroSecu = s; }
     }
 }

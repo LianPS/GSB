@@ -1,55 +1,55 @@
-﻿using System;                                       
-using System.Data;                                 
-using System.IO;                               
-using QuestPDF.Fluent;                              
-using QuestPDF.Helpers;                           
+﻿using System;
+using System.Data;
+using System.IO;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
-namespace GSB.Models                              
+namespace GSB.Models
 {
-    public class OrdonnancePdf                        // Classe utilitaire pour générer le PDF
+    // Génère le PDF d'une ordonnance avec QuestPDF
+    public class OrdonnancePdf
     {
-        // --- MÉTHODE PRINCIPALE : GENERER ---
-        public static void Generer(DataTable donnees, string cheminFichier) // Prend les données et le chemin de sortie
+        // Crée le PDF à partir des données de l'ordonnance, puis l'ouvre
+        public static void Generer(DataTable donnees, string cheminFichier)
         {
-            // Définit la licence communautaire (requise par QuestPDF)
+            // Licence gratuite obligatoire pour QuestPDF
             QuestPDF.Settings.License = LicenseType.Community;
 
-            // Vérifie s'il y a des données, sinon arrête la méthode
+            // Pas de données : rien à faire. Sinon, la 1re ligne contient les infos patient/médecin
             if (donnees.Rows.Count == 0) return;
-            DataRow infos = donnees.Rows[0];          // Récupère les infos du patient/médecin sur la première ligne
+            DataRow infos = donnees.Rows[0];
 
-            // Création du document via l'API fluide
             Document.Create(container =>
             {
-                container.Page(page =>                // Définit une page
+                container.Page(page =>
                 {
-                    page.Size(PageSizes.A4);          // Taille A4
-                    page.Margin(2, Unit.Centimetre);  // Marges
-                    page.PageColor(Colors.White);     // Fond blanc
-                    page.DefaultTextStyle(x => x.FontSize(11).FontFamily(Fonts.Arial)); // Police par défaut
+                    // Mise en page : A4, marges 2 cm, Arial 11
+                    page.Size(PageSizes.A4);
+                    page.Margin(2, Unit.Centimetre);
+                    page.PageColor(Colors.White);
+                    page.DefaultTextStyle(x => x.FontSize(11).FontFamily(Fonts.Arial));
 
-                    // 1. EN-TÊTE : Médecin et Clinique
-                    page.Header().Row(row =>          // Ligne d'en-tête
+                    // 1. En-tête : médecin à gauche, clinique + date à droite
+                    page.Header().Row(row =>
                     {
-                        row.RelativeItem().Column(col => // Colonne gauche
+                        row.RelativeItem().Column(col =>
                         {
                             col.Item().Text($"Dr. {infos["medecinNom"]}").FontSize(16).SemiBold().FontColor(Colors.Blue.Medium);
                             col.Item().Text($"{infos["specialite"]}").Italic();
                             col.Item().Text($"RPPS : {infos["numeroRPPS"]}");
                         });
 
-                        row.RelativeItem().AlignRight().Column(col => // Colonne droite
+                        row.RelativeItem().AlignRight().Column(col =>
                         {
                             col.Item().Text("CLINIQUE GSB").FontSize(14).Bold();
                             col.Item().Text(DateTime.Now.ToShortDateString());
                         });
                     });
 
-                    // 2. CORPS : Informations Patient et Tableau
+                    // 2. Contenu : encadré patient puis tableau des médicaments
                     page.Content().PaddingVertical(1, Unit.Centimetre).Column(col =>
                     {
-                        // Bloc Patient (gris clair pour la mise en évidence)
                         col.Item().Background(Colors.Grey.Lighten4).Padding(10).Column(c =>
                         {
                             c.Item().Text($"Patient : {infos["patientNom"]} {infos["patientPrenom"]}").SemiBold();
@@ -59,36 +59,37 @@ namespace GSB.Models
 
                         col.Item().PaddingTop(1, Unit.Centimetre).Text("Prescription :").Underline().Bold();
 
-                        // Tableau des médicaments
                         col.Item().PaddingTop(0.5f, Unit.Centimetre).Table(table =>
                         {
-                            table.ColumnsDefinition(columns => // Définition des 3 colonnes
+                            // 3 colonnes, largeurs 3 / 2 / 1
+                            table.ColumnsDefinition(columns =>
                             {
-                                columns.RelativeColumn(3); // Largeur col 1
-                                columns.RelativeColumn(2); // Largeur col 2
-                                columns.RelativeColumn(1); // Largeur col 3
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(1);
                             });
 
-                            table.Header(header => // Titres des colonnes
+                            // Titres des colonnes
+                            table.Header(header =>
                             {
                                 header.Cell().Element(CellStyle).Text("Médicament").Bold();
                                 header.Cell().Element(CellStyle).Text("Posologie").Bold();
                                 header.Cell().Element(CellStyle).Text("Durée").Bold();
 
-                                static IContainer CellStyle(IContainer container) // Style des cellules titres
+                                static IContainer CellStyle(IContainer container)
                                 {
                                     return container.DefaultTextStyle(x => x.SemiBold()).PaddingVertical(5).BorderBottom(1).BorderColor(Colors.Black);
                                 }
                             });
 
-                            // Boucle pour remplir le tableau avec les médicaments
+                            // Une ligne par médicament
                             foreach (DataRow row in donnees.Rows)
                             {
                                 table.Cell().Element(PaddingStyle).Text(row["medicamentNom"].ToString());
                                 table.Cell().Element(PaddingStyle).Text(row["posologie"].ToString());
                                 table.Cell().Element(PaddingStyle).Text(row["dureeJours"].ToString() + " jours");
 
-                                static IContainer PaddingStyle(IContainer container) // Style interne des cellules
+                                static IContainer PaddingStyle(IContainer container)
                                 {
                                     return container.PaddingVertical(5);
                                 }
@@ -96,7 +97,7 @@ namespace GSB.Models
                         });
                     });
 
-                    // 3. PIED DE PAGE
+                    // 3. Pied de page : trait + numéro de page
                     page.Footer().AlignCenter().Column(f => {
                         f.Item().LineHorizontal(1);
                         f.Item().PaddingTop(5).Text(x =>
@@ -107,13 +108,13 @@ namespace GSB.Models
                     });
                 });
             })
-            .GeneratePdf(cheminFichier);              // Exécute la génération du fichier
+            .GeneratePdf(cheminFichier);
 
-            // --- OUVERTURE AUTO DU FICHIER ---
+            // Ouvre le PDF avec le lecteur par défaut de Windows
             try
             {
                 System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo(cheminFichier) { UseShellExecute = true };
-                System.Diagnostics.Process.Start(psi); // Ouvre le PDF avec le logiciel par défaut
+                System.Diagnostics.Process.Start(psi);
             }
             catch (Exception ex)
             {

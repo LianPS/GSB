@@ -18,6 +18,10 @@ CREATE TABLE PATIENT (
     prenom VARCHAR(50) NOT NULL,
     dateNaissance DATE NOT NULL,
     numerosecu CHAR(13) NOT NULL UNIQUE,
+    Sex VARCHAR(10) NULL,
+    poids DOUBLE NULL,
+    taille INT NULL,
+    patho VARCHAR(255) NULL,
     PRIMARY KEY (numPatient)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -73,13 +77,14 @@ CREATE TABLE ETRE_ALLERGIQUE (
     CONSTRAINT fk_allergique_allergie FOREIGN KEY (codeAllergie) REFERENCES ALLERGIE(codeAllergie) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Mot de passe de test des deux médecins : 1234 (stocké haché avec BCrypt, jamais en clair)
 INSERT INTO MEDECIN (nom, prenom, dateNaissance, numeroRPPS, specialite, motDePasse) VALUES
-('DURAND', 'Paul', '1970-01-15', '10101010101', 'Généraliste', 'secret'),
-('MARTIN', 'Claire', '1982-06-20', '20202020202', 'Cardiologue', 'secret');
+('DURAND', 'Paul', '1970-01-15', '10101010101', 'Généraliste', '$2a$11$/B7UtdxMuYupPZOmN6TdH.RjX/6BIgSZfwUjsZosqNjdnfiP5RkDi'),
+('MARTIN', 'Claire', '1982-06-20', '20202020202', 'Cardiologue', '$2a$11$/B7UtdxMuYupPZOmN6TdH.RjX/6BIgSZfwUjsZosqNjdnfiP5RkDi');
 
-INSERT INTO PATIENT (nom, prenom, dateNaissance, numeroSecu) VALUES
-('DUPONT', 'Marie', '1985-03-14', '2850314123456'),
-('LEROY', 'Jean', '1960-07-22', '1600722123456');
+INSERT INTO PATIENT (nom, prenom, dateNaissance, numeroSecu, Sex, poids, taille, patho) VALUES
+('DUPONT', 'Marie', '1985-03-14', '2850314123456', 'F', 62.5, 165, ''),
+('LEROY', 'Jean', '1960-07-22', '1600722123456', 'M', 80, 178, 'Hypertension');
 
 INSERT INTO MEDICAMENT (nom, dosage) VALUES
 ('Doliprane', '1000 mg'),

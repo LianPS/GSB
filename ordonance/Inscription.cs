@@ -1,7 +1,7 @@
-﻿using ordonance;  
-using System;   
-using System.Collections.Generic;  
-using System.ComponentModel; 
+﻿using ordonance;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
@@ -9,41 +9,39 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace liste_patients 
+namespace liste_patients
 {
-    public partial class Inscription : Form           // Début de la classe de la fenêtre, héritée de Form
+    // Fenêtre d'inscription — pour l'instant rien n'est enregistré en base
+    public partial class Inscription : Form
     {
-        public Inscription()                          // Constructeur de la fenêtre
+        public Inscription()
         {
-            InitializeComponent();                    // Charge tous les éléments visuels (champs, boutons)
+            InitializeComponent();
         }
 
-        private void label3_Click(object sender, EventArgs e) // Gestionnaire d'événement pour un clic sur un label
+        private void label3_Click(object sender, EventArgs e)
         {
         }
 
-        // --- MÉTHODE : CLIC SUR CRÉER COMPTE ---
-        private void button1_creataccount_Click(object sender, EventArgs e) // Action déclenchée par le bouton d'inscription
+        // Bouton "créer compte" : vérifie que les champs sont remplis puis revient au login
+        private void button1_creataccount_Click(object sender, EventArgs e)
         {
-            // --- VALIDATION : Vérifie que les champs obligatoires ne sont pas vides ---
-            if (string.IsNullOrWhiteSpace(textBox1_email1.Text) || // Vérifie si l'email est vide
-                string.IsNullOrWhiteSpace(textBox2_pasworld1.Text) || // Vérifie si le mot de passe est vide
-                string.IsNullOrWhiteSpace(textBox3_confirme_pasworld.Text)) // Vérifie si la confirmation est vide
+            if (string.IsNullOrWhiteSpace(textBox1_email1.Text) ||
+                string.IsNullOrWhiteSpace(textBox2_pasworld1.Text) ||
+                string.IsNullOrWhiteSpace(textBox3_confirme_pasworld.Text))
             {
-                // Affiche un message d'avertissement à l'utilisateur
                 MessageBox.Show("Veuillez remplir les champs email et mot de passe.", "Erreur de saisie", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-                return;                               // Arrête la méthode ici si des champs sont vides
+                return;
             }
 
-            // --- NAVIGATION : Passage vers la page de connexion ---
-            Login ordonance = new Login();            // Crée une instance de la fenêtre de connexion
-            ordonance.Show();                         // Affiche la fenêtre de connexion
+            Login ordonance = new Login();
+            ordonance.Show();
 
-            this.Hide();                              // Cache la fenêtre actuelle (Inscription) au lieu de la fermer
+            this.Hide();
         }
 
-        private void Inscription_Load(object sender, EventArgs e) // Action déclenchée au chargement de la fenêtre
+        private void Inscription_Load(object sender, EventArgs e)
         {
         }
     }

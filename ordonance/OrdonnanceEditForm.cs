@@ -1,88 +1,74 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data; 
-using System.Windows.Forms; 
-using MySql.Data.MySqlClient; 
+using System.Data;
+using System.Windows.Forms;
 using tools_médecin.Controllers;
-using tools_médecin.Models;   
-using tools_médecin.DataAccess;
+using tools_médecin.Models;
 
 namespace tools_médecin
 {
-    public partial class OrdonnanceEditForm : Form    // Classe de la fenêtre d'édition d'ordonnance
+    // Création ou modification d'une ordonnance
+    public partial class OrdonnanceEditForm : Form
     {
-        // --- VARIABLES ET CONTRÔLEURS ---
-        private BindingList<LignePrescription> _lignesLocales = new BindingList<LignePrescription>(); // Liste synchronisée avec le tableau (DGV)
-        private PatientController _patientCtrl = new PatientController(); // Contrôleur pour les patients
-        private OrdonnanceController _ordonnanceCtrl = new OrdonnanceController(); // Contrôleur pour les ordonnances
+        // Médicaments ajoutés (pas encore en base). BindingList : la grille se met à jour seule.
+        private BindingList<LignePrescription> _lignesLocales = new BindingList<LignePrescription>();
+        private PatientController _patientCtrl = new PatientController();
+        private OrdonnanceController _ordonnanceCtrl = new OrdonnanceController();
 
-        private int _idPatientTransmis;               // ID du patient courant
-        private int _numOrdonnanceAModifier = 0;      // 0 = création, >0 = mode modification
+        private int _idPatientTransmis;
+        // 0 = création, sinon numéro de l'ordonnance à modifier
+        private int _numOrdonnanceAModifier = 0;
 
-        // --- CONSTRUCTEURS ---
-        public OrdonnanceEditForm(int idPatient) : this() // Constructeur : Mode Création
+        // Mode création
+        public OrdonnanceEditForm(int idPatient) : this()
         {
-            _idPatientTransmis = idPatient;           // Stocke l'ID du patient
+            _idPatientTransmis = idPatient;
         }
 
-        public OrdonnanceEditForm(int idPatient, int numOrdonnance) : this() // Constructeur : Mode Modification
+        // Mode modification
+        public OrdonnanceEditForm(int idPatient, int numOrdonnance) : this()
         {
-            _idPatientTransmis = idPatient;           // Stocke l'ID du patient
-            _numOrdonnanceAModifier = numOrdonnance;  // Stocke l'ID de l'ordonnance
+            _idPatientTransmis = idPatient;
+            _numOrdonnanceAModifier = numOrdonnance;
         }
 
-        public OrdonnanceEditForm()                   // Constructeur de base
+        // Constructeur de base (appelé par les deux autres grâce à ": this()")
+        public OrdonnanceEditForm()
         {
-            InitializeComponent();                    // Initialisation graphique
-            dgvLignes.DataSource = _lignesLocales;    // Lie la liste locale au tableau visuel (DataGridView)
-            dgvLignes.AllowUserToAddRows = false;     // Empêche l'ajout manuel dans la grille
-            dgvLignes.ReadOnly = true;                // Empêche la modification directe dans la grille
-            btnAjouterLigne.Click += btnAjouterLigne_Click; // Abonne le clic au gestionnaire
-            btnValider.Click += btnValider_Click;     // Abonne le clic de validation
+            InitializeComponent();
+            dgvLignes.DataSource = _lignesLocales;
+            dgvLignes.AllowUserToAddRows = false;
+            dgvLignes.ReadOnly = true;
+            btnAjouterLigne.Click += btnAjouterLigne_Click;
+            btnValider.Click += btnValider_Click;
         }
 
-        // --- CHARGEMENT DES DONNÉES ---
+        // Au chargement : remplit les listes déroulantes, et la grille en mode modification
         private void OrdonnanceEditForm_Load(object sender, EventArgs e)
         {
             try
             {
-                // Charge et lie la liste des patients
+                // Patients (affiche le nom, renvoie l'Id)
                 List<Patient> lp = _patientCtrl.ObtenirTousLesPatients();
                 comboBox1.DataSource = lp;
                 comboBox1.DisplayMember = "Nom";
                 comboBox1.ValueMember = "Id";
                 comboBox1.SelectedValue = _idPatientTransmis;
 
-                // Charge et lie les médecins depuis la BDD
-                DataTable dtMedecins = new DataTable();
-                using (MySqlConnection cnx = DbConnexion.Ouvrir())
-                {
-                    string sql = "SELECT numMedecin, CONCAT('Dr. ', nom) as NomComplet FROM MEDECIN";
-                    using (MySqlCommand cmd = new MySqlCommand(sql, cnx))
-                    {
-                        using (MySqlDataReader reader = cmd.ExecuteReader()) { dtMedecins.Load(reader); }
-                    }
-                }
+                // Médecins (affiche "Dr. NOM", renvoie numMedecin)
+                DataTable dtMedecins = _ordonnanceCtrl.ObtenirListeMedecins();
                 comboBox2.DataSource = dtMedecins;
                 comboBox2.DisplayMember = "NomComplet";
                 comboBox2.ValueMember = "numMedecin";
 
-                // Charge et lie les médicaments depuis la BDD
-                DataTable dtMedicaments = new DataTable();
-                using (MySqlConnection cnx = DbConnexion.Ouvrir())
-                {
-                    string sql = "SELECT codeMedicament, nom FROM MEDICAMENT";
-                    using (MySqlCommand cmd = new MySqlCommand(sql, cnx))
-                    {
-                        using (MySqlDataReader reader = cmd.ExecuteReader()) { dtMedicaments.Load(reader); }
-                    }
-                }
+                // Médicaments (affiche le nom, renvoie le code)
+                DataTable dtMedicaments = _ordonnanceCtrl.ObtenirListeMedicaments();
                 cmbMedicament.DataSource = dtMedicaments;
                 cmbMedicament.DisplayMember = "nom";
                 cmbMedicament.ValueMember = "codeMedicament";
 
-                // Si modification : remplit la grille avec les médicaments existants
+                // Mode modification : charge les médicaments déjà enregistrés
                 if (_numOrdonnanceAModifier > 0)
                 {
                     btnValider.Text = "Modifier";
@@ -97,21 +83,43 @@ namespace tools_médecin
             catch (Exception ex) { MessageBox.Show("Erreur de chargement : " + ex.Message); }
         }
 
-        // --- LOGIQUE MÉTIER ---
-        private void btnAjouterLigne_Click(object sender, EventArgs e) // Ajoute un médicament à la liste
+        // Bouton "Ajouter" : ajoute le médicament choisi à la liste (pas encore en base)
+        private void btnAjouterLigne_Click(object sender, EventArgs e)
         {
-            if (cmbMedicament.SelectedValue != null && !string.IsNullOrWhiteSpace(txtPosologie.Text) && !string.IsNullOrWhiteSpace(txtDuree.Text))
+            //MISSION 4
+
+            // Médicament et posologie obligatoires
+            if (cmbMedicament.SelectedValue == null)
             {
-                _lignesLocales.Add(new LignePrescription { Medicament = cmbMedicament.SelectedValue.ToString(), Posologie = txtPosologie.Text, Duree = txtDuree.Text });
-                txtPosologie.Clear(); txtDuree.Clear(); cmbMedicament.Focus();
+                MessageBox.Show("La sélection d'un médicament est obligatoire.", "Validation refusée", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            else { MessageBox.Show("Veuillez remplir tous les champs."); }
+
+            if (string.IsNullOrWhiteSpace(txtPosologie.Text))
+            {
+                MessageBox.Show("La saisie d'une posologie est obligatoire.", "Validation refusée", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            _lignesLocales.Add(new LignePrescription
+            {
+                Medicament = cmbMedicament.SelectedValue.ToString(),
+                Posologie = txtPosologie.Text,
+                Duree = txtDuree.Text
+            });
+
+            // Vide les champs pour le médicament suivant
+            txtPosologie.Clear();
+            txtDuree.Clear();
+            cmbMedicament.SelectedIndex = -1;
         }
 
-        private void btnValider_Click(object sender, EventArgs e) // Sauvegarde l'ordonnance
+        // Bouton "Valider" : enregistre l'ordonnance (ajout ou modification selon le mode)
+        private void btnValider_Click(object sender, EventArgs e)
         {
             if (_lignesLocales.Count == 0) { MessageBox.Show("Ajoutez au moins un médicament."); return; }
 
+            // Prépare l'ordonnance à partir du formulaire
             Ordonnance ord = new Ordonnance();
             ord.IdPatient = _idPatientTransmis;
             ord.IdMedecin = Convert.ToInt32(comboBox2.SelectedValue);
@@ -122,11 +130,13 @@ namespace tools_médecin
                 _ordonnanceCtrl.ModifierOrdonnance(_numOrdonnanceAModifier, ord) :
                 _ordonnanceCtrl.AjouterOrdonnance(ord);
 
+            // Succès : ferme la fenêtre en renvoyant OK (la liste se rafraîchira)
             if (resultatExecution) { MessageBox.Show("Succès."); this.DialogResult = DialogResult.OK; this.Close(); }
             else { MessageBox.Show("Erreur critique."); }
         }
 
-        private void btnSupprimerLigne_Click(object sender, EventArgs e) // Supprime une ligne sélectionnée
+        // Bouton "Supprimer" : retire le médicament sélectionné de la liste
+        private void btnSupprimerLigne_Click(object sender, EventArgs e)
         {
             if (dgvLignes.SelectedRows.Count > 0)
             {

@@ -4,33 +4,33 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace tools_médecin 
+namespace tools_médecin
 {
-    internal class Medicament                         // Déclaration de la classe Medicament (interne au projet)
+    // Un médicament (nom, dosage, type) — pas encore utilisé dans l'appli
+    internal class Medicament
     {
-        // --- ATTRIBUTS : Données privées encapsulées ---
-        private string name;                          // Nom du médicament
-        private string dose;                          // Dosage ou posologie du médicament
-        private string type;                          // Type ou famille du médicament
+        private string name;
+        private string dose;
+        private string type;
 
-        // --- ACCESSEURS : Méthodes publiques pour lire les données ---
-        public string getname() { return name; }      // Retourne le nom du médicament
-        public string getdose() { return dose; }      // Retourne le dosage
-        public string gettype() { return type; }      // Retourne le type
+        // Getters
+        public string getname() { return name; }
+        public string getdose() { return dose; }
+        public string gettype() { return type; }
 
-        // --- MUTATEURS : Méthodes publiques pour modifier les données ---
-        public void setname(string name) { this.name = name; } // Modifie le nom
-        public void setdose(string dose) { this.dose = dose; } // Modifie le dosage
-        public void settype(string type) { this.type = type; } // Modifie le type
+        // Setters
+        public void setname(string name) { this.name = name; }
+        public void setdose(string dose) { this.dose = dose; }
+        public void settype(string type) { this.type = type; }
 
-        // --- CONSTRUCTEURS : Initialisation de l'objet ---
-        public Medicament() { }                       // Constructeur vide par défaut
+        // Constructeurs : vide, ou avec type / nom / dosage
+        public Medicament() { }
 
-        public Medicament(string newtype, string newname, string newdose) // Constructeur avec paramètres
+        public Medicament(string newtype, string newname, string newdose)
         {
-            this.name = newname;                      // Assigne le nom
-            this.dose = newdose;                      // Assigne le dosage
-            this.type = newtype;                      // Assigne le type
-        }                                             // Fin du constructeur
+            this.name = newname;
+            this.dose = newdose;
+            this.type = newtype;
+        }
     }
 }

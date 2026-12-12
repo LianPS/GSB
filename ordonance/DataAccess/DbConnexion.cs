@@ -1,29 +1,26 @@
-﻿using MySql.Data.MySqlClient; 
+﻿using MySql.Data.MySqlClient;
 
-namespace tools_médecin.DataAccess 
+namespace tools_médecin.DataAccess
 {
-    public static class DbConnexion // Classe statique : elle n'a pas besoin d'être instanciée pour être utilisée
+    // Ouvre la connexion à la base MySQL (utilisée par tous les contrôleurs)
+    public static class DbConnexion
     {
-        // --- CONSTANTES DE CONFIGURATION ---
-        // Définition des paramètres de connexion à la base de données
-        private const string SERVEUR = "localhost"; // Adresse du serveur de base de données
-        private const string PORT = "3306"; // Port
-        private const string BASE_DE_DONNEES = "gsb_ordonnances"; // Nom de la base de données cible
-        private const string UTILISATEUR = "gsb"; // Nom de l'utilisateur autorisé
-        private const string MOT_DE_PASSE = "gsbpass"; // Mot de passe correspondant à l'utilisateur
+        // Paramètres de connexion (les mêmes que dans gsb-bdd/docker-compose.yml)
+        private const string SERVEUR = "localhost";
+        private const string PORT = "3306";
+        private const string BASE_DE_DONNEES = "gsb_ordonnances";
+        private const string UTILISATEUR = "gsb";
+        private const string MOT_DE_PASSE = "gsbpass";
 
-        // --- CHAÎNE DE CONNEXION ---
-        // Construction de la chaîne formatée utilisée par le connecteur MySQL
         private static readonly string CHAINE_CONNEXION =
-            $"Server={SERVEUR};Port={PORT};Database={BASE_DE_DONNEES};Uid={UTILISATEUR};Pwd={MOT_DE_PASSE};"; // Assemblage des paramètres en une seule chaîne
+            $"Server={SERVEUR};Port={PORT};Database={BASE_DE_DONNEES};Uid={UTILISATEUR};Pwd={MOT_DE_PASSE};";
 
-        // --- MÉTHODE D'OUVERTURE ---
-        // Fonction publique qui crée et ouvre une connexion à la base de données
-        public static MySqlConnection Ouvrir() // Retourne un objet MySqlConnection prêt à l'emploi
+        // Renvoie une connexion ouverte (à utiliser dans un "using" pour la refermer)
+        public static MySqlConnection Ouvrir()
         {
-            MySqlConnection cnx = new MySqlConnection(CHAINE_CONNEXION); // Initialise une nouvelle connexion avec la chaîne configurée
-            cnx.Open(); // Ouvre physiquement le canal de communication avec la base de données
-            return cnx; // Retourne l'objet connexion ouvert pour utilisation par le contrôleur
+            MySqlConnection cnx = new MySqlConnection(CHAINE_CONNEXION);
+            cnx.Open();
+            return cnx;
         }
     }
 }

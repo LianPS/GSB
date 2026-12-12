@@ -1,37 +1,42 @@
-﻿using System;                          
-using MySql.Data.MySqlClient;                      
-using tools_médecin.DataAccess;                
+﻿using System;
+using MySql.Data.MySqlClient;
+using tools_médecin.DataAccess;
 
-namespace tools_médecin.Controllers                
+namespace tools_médecin.Controllers
 {
-    public class AuthController                       // Début de la classe qui gère les règles d'authentification
+    // Gère la connexion des médecins (RPPS + mot de passe)
+    public class AuthController
     {
-        // --- MÉTHODE D'AUTHENTIFICATION ---
-        // Vérifie si le couple RPPS et mot de passe est valide
-        public bool Authentifier(string rpps, string motDePasseSaisi) // Fonction retournant un booléen (vrai si accès autorisé)
+        // Vérifie le RPPS et le mot de passe d'un médecin (true = accès autorisé)
+        public bool Authentifier(string rpps, string motDePasseSaisi)
         {
-            using (MySqlConnection cnx = DbConnexion.Ouvrir()) // Ouvre une connexion sécurisée vers la base de données
+            using (MySqlConnection cnx = DbConnexion.Ouvrir())
             {
-                // Préparation de la requête SQL pour récupérer le hash du mot de passe associé au RPPS
-                string sql = "SELECT motDePasse FROM MEDECIN WHERE numeroRPPS = @rpps"; // Définit la requête SQL paramétrée
-                MySqlCommand cmd = new MySqlCommand(sql, cnx); // Crée la commande SQL associée à la connexion ouverte
-                cmd.Parameters.AddWithValue("@rpps", rpps); // Injecte le numéro RPPS dans la requête pour prévenir les injections SQL
+                // Cherche le mot de passe haché du médecin en base
+                string sql = "SELECT motDePasse FROM MEDECIN WHERE numeroRPPS = @rpps";
+                MySqlCommand cmd = new MySqlCommand(sql, cnx);
+                cmd.Parameters.AddWithValue("@rpps", rpps);
+                object resultat = cmd.ExecuteScalar();
 
-                // Exécution de la requête et récupération du résultat (le mot de passe haché)
-                object resultat = cmd.ExecuteScalar(); // Récupère la première cellule du résultat de la requête
-
-                // Vérification si un enregistrement a été trouvé pour ce numéro RPPS
-                if (resultat != null) // Si le résultat n'est pas nul, le médecin existe
+                // Médecin trouvé : on compare le mot de passe saisi avec le hash (BCrypt)
+                if (resultat != null)
                 {
-                    string hashEnBase = resultat.ToString(); // Convertit le résultat obtenu en chaîne de caractères
+                    string hashEnBase = resultat.ToString();
+                    try
+                    {
+                        return BCrypt.Net.BCrypt.Verify(motDePasseSaisi, hashEnBase);
+                    }
+                    catch (BCrypt.Net.SaltParseException)
+                    {
+                        // Le mot de passe en base n'est pas un hash BCrypt (ex. saisi en clair) :
+                        // on refuse la connexion au lieu de faire planter l'application
+                        return false;
+                    }
+                }
 
-                    // Comparaison sécurisée entre le mot de passe saisi et le hash stocké via l'algorithme BCrypt
-                    return BCrypt.Net.BCrypt.Verify(motDePasseSaisi, hashEnBase); // Retourne vrai si le mot de passe est correct
-                }                                              // Fin du bloc conditionnel de vérification
-
-                // Retourne faux si aucun médecin n'a été trouvé avec ce RPPS ou si le mot de passe est erroné
-                return false;                                  // Accès refusé
-            }                                                  // Fermeture automatique de la connexion à la base de données
-        }                                                      // Fin de la fonction Authentifier
-    }                                                          // Fin de la classe AuthController
-}                                                              // Fin de l'espace de nom
+                // RPPS inconnu
+                return false;
+            }
+        }
+    }
+}
